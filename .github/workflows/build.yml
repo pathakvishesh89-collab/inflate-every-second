@@ -1,0 +1,35 @@
+name: Build Roblox Game
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rojo
+        run: |
+          curl -L https://github.com/rojo-rbx/rojo/releases/download/v7.7.0/rojo-7.7.0-linux-x86_64.tar.gz -o rojo.tar.gz
+          tar -xzf rojo.tar.gz
+          chmod +x rojo
+          sudo mv rojo /usr/local/bin/rojo
+
+      - name: Check Rojo
+        run: rojo --version
+
+      - name: Build Roblox place
+        run: rojo build default.project.json -o InflateEverySecond.rbxlx
+
+      - name: Upload Roblox place
+        uses: actions/upload-artifact@v4
+        with:
+          name: InflateEverySecond-Roblox-Place
+          path: InflateEverySecond.rbxlx
+          if-no-files-found: error
