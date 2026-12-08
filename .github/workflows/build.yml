@@ -1,4 +1,4 @@
-name: Build Roblox Game
+name: Build Inflate Every Second
 
 on:
   workflow_dispatch:
@@ -8,58 +8,52 @@ on:
 
 jobs:
   build:
+    name: Build Roblox Place
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Install Rojo
-        run: |
-          curl -L https://github.com/rojo-rbx/rojo/releases/download/v7.7.0/rojo-7.7.0-linux-x86_64.tar.gz -o rojo.tar.gz
-          tar -xzf rojo.tar.gz
-          name: Build Roblox Game
-
-on:
-  workflow_dispatch:
-  push:
-    branches:
-      - main
-
-jobs:
-  build:
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout
         uses: actions/checkout@v6
 
-      - name: Install Rojo
-        shell: bash
+      - name: Install Rojo 7.7.1
         run: |
-          curl -L \
-            "https://github.com/rojo-rbx/rojo/releases/download/v7.7.1/rojo-7.7.1-linux-x86_64.tar.gz" \
-            -o rojo.tar.gz
-
-          tar -xzf rojo.tar.gz
-
+          wget -q https://github.com/rojo-rbx/rojo/releases/download/v7.7.1/rojo-7.7.1-linux-x86_64.tar.gz
+          tar -xzf rojo-7.7.1-linux-x86_64.tar.gz
           chmod +x rojo
           sudo mv rojo /usr/local/bin/rojo
 
-      - name: Check Rojo
+      - name: Verify Rojo installation
         run: |
+          echo "Rojo version:"
           rojo --version
 
-      - name: Build RBXLX
+      - name: Check project files
+        run: |
+          echo "Current directory:"
+          pwd
+          echo
+          echo "Project files:"
+          ls -la
+          echo
+          echo "Project configuration:"
+          cat default.project.json
+
+      - name: Build Roblox RBXLX
         run: |
           rojo build default.project.json -o InflateEverySecond.rbxlx
 
-      - name: Check output
+      - name: Verify RBXLX
         run: |
+          echo "Build completed!"
+          echo
           ls -lh InflateEverySecond.rbxlx
+          echo
+          file InflateEverySecond.rbxlx
 
-      - name: Upload RBXLX
+      - name: Upload Roblox Studio file
         uses: actions/upload-artifact@v4
         with:
-          name: InflateEverySecond-Roblox-Game
+          name: InflateEverySecond-Roblox-Place
           path: InflateEverySecond.rbxlx
+          if-no-files-found: error
+          retention-days: 7
