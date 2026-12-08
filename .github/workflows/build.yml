@@ -8,52 +8,38 @@ on:
 
 jobs:
   build:
-    name: Build Roblox Place
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
 
-      - name: Install Rojo 7.7.1
+      - name: Download Rojo 7.7.1
         run: |
-          wget -q https://github.com/rojo-rbx/rojo/releases/download/v7.7.1/rojo-7.7.1-linux-x86_64.tar.gz
-          tar -xzf rojo-7.7.1-linux-x86_64.tar.gz
+          wget -O rojo.zip \
+            https://github.com/rojo-rbx/rojo/releases/download/v7.7.1/rojo-7.7.1-linux-x86_64.zip
+
+      - name: Extract Rojo
+        run: |
+          unzip -o rojo.zip
           chmod +x rojo
           sudo mv rojo /usr/local/bin/rojo
 
-      - name: Verify Rojo installation
+      - name: Verify Rojo
         run: |
-          echo "Rojo version:"
           rojo --version
 
-      - name: Check project files
-        run: |
-          echo "Current directory:"
-          pwd
-          echo
-          echo "Project files:"
-          ls -la
-          echo
-          echo "Project configuration:"
-          cat default.project.json
-
-      - name: Build Roblox RBXLX
+      - name: Build Roblox place
         run: |
           rojo build default.project.json -o InflateEverySecond.rbxlx
 
-      - name: Verify RBXLX
+      - name: Check generated file
         run: |
-          echo "Build completed!"
-          echo
           ls -lh InflateEverySecond.rbxlx
-          echo
-          file InflateEverySecond.rbxlx
 
-      - name: Upload Roblox Studio file
+      - name: Upload Roblox place
         uses: actions/upload-artifact@v4
         with:
           name: InflateEverySecond-Roblox-Place
           path: InflateEverySecond.rbxlx
           if-no-files-found: error
-          retention-days: 7
